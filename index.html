@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+<title>Racha firme</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* una columna: marcador de hoy, hábitos, pausa, semana */
+:root{--bg:#eef1ec;--card:#fff;--fg:#17231d;--mute:#5a6a61;--line:#d3dbd4;--accent:#1f7a4d;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101713;--card:#19231d;--fg:#e8efe9;--mute:#98aa9f;--line:#2b3a31;--accent:#59d392;--on:#08200f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101713;--card:#19231d;--fg:#e8efe9;--mute:#98aa9f;--line:#2b3a31;--accent:#59d392;--on:#08200f;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0;line-height:1.05}
+h1{font-size:2.6rem;text-transform:uppercase;letter-spacing:.02em}h2{font-size:1.5rem;margin-bottom:10px}
+p{margin:0}.mute{color:var(--mute);font-size:.9rem}
+.score{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:14px}
+.big{font-size:4rem;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--line);margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:6px}
+li+li{border-top:1px solid var(--line)}
+label{display:flex;gap:14px;padding:14px;cursor:pointer;align-items:center}
+input{width:24px;height:24px;flex:none;accent-color:var(--accent);margin:0}
+label b{display:block;font-weight:600}input:checked+span b{text-decoration:line-through;color:var(--mute)}
+.pause{background:var(--card);border:2px solid var(--accent);border-radius:6px;padding:18px;text-align:center}
+button{font:600 1rem Barlow,system-ui,sans-serif;background:var(--accent);color:var(--on);border:0;border-radius:4px;padding:12px 20px;margin-top:12px;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.moods{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.moods button,.add,.song button{margin:0;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:10px 14px}
+.moods button[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.song{display:flex;gap:8px;margin-bottom:8px}.song button:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.song.now button:first-child{border-color:var(--accent);border-width:2px}
+.add{display:inline-block;margin-top:4px;font-weight:600}audio{width:100%;margin-top:12px}
+.sr{position:absolute;opacity:0;width:1px;height:1px}.add:focus-within{outline:3px solid var(--accent)}
+details{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px;margin-bottom:8px}summary{cursor:pointer;font-weight:600}details p{margin-top:8px}
+textarea{box-sizing:border-box;width:100%;min-height:110px;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px}
+select{box-sizing:border-box;width:100%;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px}
+blockquote{margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}blockquote p{font-size:1.25rem;margin-bottom:8px}
+[hidden]{display:none!important}
+body.photo::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--bg) 78%,transparent),color-mix(in srgb,var(--bg) 78%,transparent)),var(--photo) center/cover}
+#look{margin:14px 0 0}#look input[type=color]{width:56px;height:36px;padding:0;border:0;background:none;vertical-align:middle;margin-left:8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:110px;min-width:0;margin:0;padding:10px 0;background:none;color:var(--mute);font-size:.75rem}
+input.field{box-sizing:border-box;width:100%;height:auto;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row button{margin:0}.entry{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}.entry button{margin:0;background:none;color:var(--mute);padding:8px}
+nav button[aria-current="page"]{background:var(--accent);color:var(--on)}
+main{margin-bottom:80px}
+.opt{padding:0}#routine{margin-bottom:8px}#routine li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px}#routine b{white-space:nowrap}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.col{height:90px;background:var(--line);display:flex;align-items:end;margin-bottom:4px}.col i{width:100%;background:var(--accent)}
+</style>
+<main>
+<header>
+<h1>Racha firme</h1>
+<p class="mute" id="date"></p>
+<div class="score"><div><span class="big" id="count">0/7</span><p class="mute">hábitos de hoy</p></div><div style="text-align:right"><span class="big" id="streak">0</span><p class="mute">días de racha (4 o más hábitos)</p></div></div>
+<div class="bar"><i id="fill"></i></div>
+<details id="look"><summary>Personalizar apariencia</summary>
+<p style="margin-bottom:8px">Fondo</p><div class="moods" id="themes"></div>
+<p><label for="color" style="display:inline;padding:0">Color de los botones</label><input type="color" id="color" value="#1f7a4d"></p>
+<p style="margin-top:12px"><label class="add"><input class="sr" type="file" id="photo" accept="image/*">Poner una foto de fondo</label></p>
+<div class="moods" style="margin-top:8px"><button type="button" id="noPhoto">Quitar foto</button><button type="button" id="reset">Restablecer todo</button></div>
+<p class="mute" id="lookMsg" role="status"></p></details>
+</header>
+<section><h2>Hoy</h2><ul id="list"></ul></section>
+<section data-tab="0"><details><summary>Mis metas personales</summary>
+<form id="goalForm" style="margin-top:10px"><input class="field" id="goalName" maxlength="60" placeholder="Ej.: leer 10 páginas" aria-label="Nueva meta" required><button style="margin:0">Agregar meta</button></form>
+<div id="goalList"></div></details></section>
+<section class="pause"><h2>¿Ganas de abrir redes?</h2>
+<p class="big" id="clock" role="timer">10:00</p>
+<p class="mute" id="msg">Deja el teléfono y espera 10 minutos. Estírate, toma agua o sal a caminar.</p>
+<button id="btn">Empezar pausa</button></section>
+<section><h2>Entrenamiento</h2>
+<div class="moods" id="styles"></div>
+<div class="moods" id="days"></div>
+<p class="mute" style="margin-bottom:10px">Calienta 5 a 10 minutos antes. Descansa 60 a 90 segundos entre series. Alterna Día A y Día B, con un día de descanso en medio.</p>
+<ul id="routine"></ul>
+<button type="button" id="trained">Terminé mi rutina</button>
+<p class="mute" id="trainMsg" role="status" style="margin-top:8px">Cuida la técnica antes de subir peso o repeticiones. Si algo duele, para. Si tienes una lesión o enfermedad, consulta antes a un profesional.</p></section>
+<section data-tab="1"><h2>Descanso</h2>
+<div class="row"><span class="big" id="rest" role="timer" style="min-width:3.2em">0:00</span><button type="button" data-rest="60">60 s</button><button type="button" data-rest="90">90 s</button></div></section>
+<section data-tab="1"><h2>Mi progreso</h2>
+<form id="logForm"><input class="field" id="exName" maxlength="60" placeholder="Ejercicio" aria-label="Ejercicio" required>
+<input class="field" id="exKg" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Peso en kg (opcional)" aria-label="Peso en kilos">
+<input class="field" id="exReps" type="number" min="1" step="1" inputmode="numeric" placeholder="Repeticiones" aria-label="Repeticiones" required>
+<button style="margin:0">Anotar</button></form>
+<div id="logList" style="margin-top:10px"></div></section>
+<section><h2>Espacio de fe</h2>
+<label class="opt"><input type="checkbox" id="faithOn"><span>Mostrar oraciones (opcional)</span></label>
+<div id="faith" hidden style="margin-top:14px">
+<div class="moods" id="trads"></div>
+<p id="verse" style="margin-bottom:12px"></p>
+<div id="prayers"></div>
+<label for="notes" style="display:block;padding:8px 0">Mis peticiones y agradecimientos</label>
+<textarea id="notes"></textarea>
+</div></section>
+<section><h2>Sabiduría</h2>
+<select id="who" aria-label="Filósofo"></select>
+<blockquote aria-live="polite"><p id="quote"></p><span class="mute" id="author"></span></blockquote>
+<button type="button" id="next">Otra frase</button>
+<p class="mute" style="margin-top:8px">Versiones libres en español de ideas de cada autor.</p></section>
+<section><h2>Tu música</h2>
+<div class="moods" id="moods"></div>
+<div id="songs"></div>
+<label class="add"><input class="sr" type="file" id="files" accept="audio/*,.mp3,.m4a,.ogg,.wav" multiple>+ Agregar canciones</label>
+<audio id="player" controls hidden></audio>
+<p class="mute" id="note" style="margin-top:8px">Elige canciones guardadas en tu teléfono. Solo tú las escuchas; no se suben a internet.</p></section>
+<section data-tab="5"><h2>Modo enfoque</h2>
+<p class="big" id="focus" role="timer">25:00</p>
+<div class="row"><button type="button" data-focus="25">25 min</button><button type="button" data-focus="50">50 min</button><button type="button" id="focusStop">Parar</button></div>
+<p class="mute" id="focusMsg" role="status" style="margin-top:8px">Guarda las redes y haz una sola tarea. Si tienes canciones de Disciplina, sonarán.</p></section>
+<section data-tab="5"><h2>¿Cómo te sientes?</h2>
+<div class="moods" id="feel"></div>
+<div id="advice" hidden><p id="tip" style="margin-bottom:10px"></p>
+<input class="field" id="diary" maxlength="200" placeholder="Una nota sobre hoy (opcional)" aria-label="Nota de hoy">
+<button type="button" id="goMusic" style="margin:0">Ir a la música</button></div>
+<div id="history" style="margin-top:10px"></div></section>
+<section data-tab="5"><h2>Logros</h2><div id="medals"></div></section>
+<section data-tab="5"><details><summary>Respaldo de mis datos</summary>
+<p class="mute" style="margin:8px 0">Copia el código y guárdalo. En otro teléfono, pégalo y toca Restaurar. Incluye tus notas personales, así que no lo compartas. No incluye canciones ni foto de fondo.</p>
+<textarea id="backup" aria-label="Código de respaldo"></textarea>
+<div class="row"><button type="button" id="copy">Crear y copiar</button><button type="button" id="restore">Restaurar</button></div>
+<p class="mute" id="backupMsg" role="status"></p></details></section>
+<section><h2>Últimos 7 días</h2><div class="week" id="week"></div></section>
+<p class="mute">Estos hábitos ayudan a tu salud, pero no garantizan subir la testosterona. Si tienes cansancio persistente, poco deseo sexual o cambios de ánimo, consulta a un médico: se confirma con un análisis de sangre. Tu registro y tus canciones se guardan solo en este navegador.</p>
+</main>
+<nav aria-label="Secciones" id="nav"></nav>
+<script>
+const H=[["Dormí de 7 a 9 horas","El sueño es clave para las hormonas"],["Entrené fuerza","O descanso planificado; 2 a 4 días por semana"],["Caminé o tomé sol 20 minutos","Muévete al aire libre"],["Comí comidas completas","Proteína, vegetales y grasas saludables"],["Sin redes la primera hora","Empieza el día sin scroll"],["Sin pantallas antes de dormir","Al menos 30 minutos"],["Sin alcohol ni tabaco","Ambos perjudican tu salud hormonal"],["Dediqué un momento a Dios","Oración, lectura o gratitud"]];
+const FKEY="racha-firme-fe";let faith={on:false,trad:"Católica",notes:""};
+try{Object.assign(faith,JSON.parse(localStorage.getItem(FKEY)))}catch(e){}
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let goals=read("racha-firme-metas",[]);
+const active=()=>[...Array(faith.on?8:7).keys(),...goals.map(g=>g.id)];
+const total=()=>active().length;
+const esc=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const KEY="racha-firme";let data={};
+try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const $=id=>document.getElementById(id);
+const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const key=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const got=d=>{const a=active();return (data[key(d)]||[]).filter(i=>a.includes(i)).length};
+let today=key(day(0));
+function paint(){
+ const n=got(day(0));$("count").textContent=n+"/"+total();$("fill").style.width=n/total()*100+"%";
+ let s=0,i=n>=4?0:1;while(got(day(i))>=4){s++;i++}$("streak").textContent=s;
+ $("week").innerHTML=[6,5,4,3,2,1,0].map(i=>{const d=day(i);return `<div><div class="col" title="${got(d)} de ${total()}"><i style="height:${got(d)/total()*100}%"></i></div><span class="mute">${d.toLocaleDateString("es",{weekday:"short"})}</span></div>`}).join("");
+}
+function build(){
+ today=key(day(0));
+ $("date").textContent=day(0).toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});
+ const done=data[today]||[];
+ $("list").innerHTML=active().map(i=>{const g=goals.find(x=>x.id===i),h=g?[esc(g.name),"Meta personal"]:H[i];return `<li><label><input type="checkbox" id="h${i}" data-i="${i}" ${done.includes(i)?"checked":""}><span><b>${h[0]}</b><span class="mute">${h[1]}</span></span></label></li>`}).join("");
+ paint();
+}
+$("list").addEventListener("change",e=>{
+ if(today!==key(day(0))){build();return}
+ data[today]=[...document.querySelectorAll("#list input:checked")].map(x=>+x.dataset.i);
+ try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}
+ paint();
+});
+let end=0,timer;
+function stop(text){clearInterval(timer);end=0;$("btn").textContent="Empezar pausa";$("msg").textContent=text;$("clock").textContent="10:00"}
+function tick(){const s=Math.max(0,Math.round((end-Date.now())/1000));$("clock").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(!s)stop("¡Lo lograste! El impulso pasó por 10 minutos.")}
+$("btn").onclick=()=>{if(end){stop("Pausa cancelada. Puedes intentarlo otra vez.");return}end=Date.now()+600000;$("btn").textContent="Cancelar";$("msg").textContent="Aguanta, vas bien.";timer=setInterval(tick,500);tick()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&today!==key(day(0)))build()});
+build();
+
+const MOODS=["Motivación","Disciplina","Buen rato","Calma"];
+let mood=MOODS[0],songs=[],playing=null,url="",db=null;
+const player=$("player");
+const fail=()=>$("note").textContent="Este navegador no pudo guardar las canciones. Sonarán hasta que cierres la app.";
+const store=()=>db.transaction("songs","readwrite").objectStore("songs");
+function el(text,fn,label){const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=fn;if(label)b.setAttribute("aria-label",label);return b}
+function music(){
+ $("moods").replaceChildren(...MOODS.map(m=>{const b=el(m,()=>{mood=m;music()});b.setAttribute("aria-pressed",m===mood);return b}));
+ const list=songs.filter(s=>s.mood===mood);
+ $("songs").replaceChildren(...list.map(s=>{const d=document.createElement("div");d.className="song"+(s===playing?" now":"");d.append(el(s.name,()=>play(s)),el("Quitar",()=>remove(s),"Quitar "+s.name));return d}));
+ if(!list.length)$("songs").textContent="Aún no hay canciones en "+mood+".";
+}
+function play(s){
+ URL.revokeObjectURL(url);url=URL.createObjectURL(s.blob);playing=s;
+ player.src=url;player.hidden=false;player.play().catch(()=>{});music();
+}
+function remove(s){
+ if(s===playing){player.pause();player.removeAttribute("src");player.hidden=true;playing=null}
+ songs=songs.filter(x=>x!==s);
+ if(db&&s.id)try{store().delete(s.id)}catch(e){fail()}
+ music();
+}
+player.onended=()=>{const l=songs.filter(s=>s.mood===playing.mood);play(l[(l.indexOf(playing)+1)%l.length])};
+$("files").onchange=e=>{
+ for(const f of e.target.files){
+  const s={mood,name:f.name.replace(/\.[^.]+$/,""),blob:f};songs.push(s);
+  if(db)try{const r=store().add({mood:s.mood,name:s.name,blob:f});r.onsuccess=()=>s.id=r.result;r.onerror=fail}catch(_){fail()}else fail();
+ }
+ e.target.value="";music();
+};
+try{
+ const open=indexedDB.open("racha-firme",1);
+ open.onupgradeneeded=()=>open.result.createObjectStore("songs",{keyPath:"id",autoIncrement:true});
+ open.onsuccess=()=>{db=open.result;const r=store().getAll();r.onsuccess=()=>{songs=r.result.concat(songs);music()}};
+ open.onerror=fail;
+}catch(e){fail()}
+music();
+
+const VERSES=[["Todo lo puedo en Cristo que me fortalece.","Filipenses 4:13"],["Venid á mí todos los que estáis trabajados y cargados, que yo os haré descansar.","Mateo 11:28"],["Echando toda vuestra solicitud en él, porque él tiene cuidado de vosotros.","1 Pedro 5:7"],["DIOS es nuestro amparo y fortaleza, Nuestro pronto auxilio en las tribulaciones.","Salmos 46:1"],["La paz os dejo, mi paz os doy: no como el mundo la da, yo os la doy. No se turbe vuestro corazón, ni tenga miedo.","Juan 14:27"]];
+const MORNING=["Oración de la mañana","Señor, gracias por este nuevo día. Dame fuerza y disciplina para cumplir lo que me propongo, y un corazón dispuesto a hacer el bien. Amén."];
+const NIGHT=["Oración de la noche","Señor, gracias por lo vivido hoy. Perdona mis faltas, cuida a los míos y concédeme un descanso tranquilo. Amén."];
+const PRAYERS={"Católica":[MORNING,["Padre Nuestro","Padre nuestro, que estás en el cielo, santificado sea tu Nombre; venga a nosotros tu reino; hágase tu voluntad en la tierra como en el cielo. Danos hoy nuestro pan de cada día; perdona nuestras ofensas, como también nosotros perdonamos a los que nos ofenden; no nos dejes caer en la tentación, y líbranos del mal. Amén."],["Ave María","Dios te salve, María, llena eres de gracia, el Señor es contigo. Bendita tú eres entre todas las mujeres, y bendito es el fruto de tu vientre, Jesús. Santa María, Madre de Dios, ruega por nosotros, pecadores, ahora y en la hora de nuestra muerte. Amén."],["Gloria","Gloria al Padre, y al Hijo, y al Espíritu Santo. Como era en el principio, ahora y siempre, por los siglos de los siglos. Amén."],NIGHT],"Cristiana":[MORNING,["Padre Nuestro (Mateo 6:9-13, Reina-Valera 1909)","Padre nuestro que estás en los cielos, santificado sea tu nombre. Venga tu reino. Sea hecha tu voluntad, como en el cielo, así también en la tierra. Danos hoy nuestro pan cotidiano. Y perdónanos nuestras deudas, como también nosotros perdonamos á nuestros deudores. Y no nos metas en tentación, mas líbranos del mal: porque tuyo es el reino, y el poder, y la gloria, por todos los siglos. Amén."],NIGHT]};
+const saveFaith=()=>{try{localStorage.setItem(FKEY,JSON.stringify(faith))}catch(e){}};
+function showFaith(){
+ $("faithOn").checked=faith.on;$("faith").hidden=!faith.on;$("notes").value=faith.notes;
+ $("trads").replaceChildren(...Object.keys(PRAYERS).map(t=>{const b=el(t,()=>{faith.trad=t;saveFaith();showFaith()});b.setAttribute("aria-pressed",t===faith.trad);return b}));
+ const v=VERSES[new Date().getDate()%VERSES.length];
+ $("verse").textContent="«"+v[0]+"» "+v[1]+" (Reina-Valera 1909)";
+ $("prayers").replaceChildren(...(PRAYERS[faith.trad]||PRAYERS["Católica"]).map(([t,text])=>{const d=document.createElement("details"),s=document.createElement("summary"),p=document.createElement("p");s.textContent=t;p.textContent=text;d.append(s,p);return d}));
+}
+$("faithOn").onchange=e=>{faith.on=e.target.checked;saveFaith();showFaith();build()};
+$("notes").oninput=e=>{faith.notes=e.target.value;saveFaith()};
+showFaith();
+
+const PLANS={
+"Calistenia":{"Día A":[["Flexiones (en pared o rodillas si hace falta)","3 × 6-12"],["Sentadillas","3 × 10-15"],["Remo invertido bajo una barra firme","3 × 6-10"],["Puente de glúteos","3 × 12-15"],["Plancha","3 × 20-40 s"]],
+ "Día B":[["Zancadas por pierna","3 × 8-12"],["Flexiones inclinadas","3 × 8-12"],["Dominadas asistidas o negativas","3 × 3-6"],["Fondos en banco firme","3 × 6-10"],["Elevación de rodillas acostado","3 × 8-12"]]},
+"Gym":{"Día A":[["Sentadilla con mancuerna (goblet)","3 × 8-12"],["Press de pecho con mancuernas","3 × 8-12"],["Remo sentado en polea","3 × 8-12"],["Peso muerto rumano","3 × 8-10"],["Plancha","3 × 20-40 s"]],
+ "Día B":[["Prensa de piernas","3 × 10-12"],["Jalón al pecho","3 × 8-12"],["Press de hombros con mancuernas","3 × 8-10"],["Curl de piernas","3 × 10-12"],["Curl de bíceps","2 × 10-12"]]}};
+let style="Calistenia",dia="Día A";
+try{const t=JSON.parse(localStorage.getItem("racha-firme-gym"));if(PLANS[t.style])style=t.style;if(PLANS[style][t.dia])dia=t.dia}catch(e){}
+function train(){
+ const chips=(id,names,cur,set)=>$(id).replaceChildren(...names.map(n=>{const b=el(n,()=>{set(n);try{localStorage.setItem("racha-firme-gym",JSON.stringify({style,dia}))}catch(e){}train()});b.setAttribute("aria-pressed",n===cur);return b}));
+ chips("styles",Object.keys(PLANS),style,n=>style=n);
+ chips("days",Object.keys(PLANS[style]),dia,n=>dia=n);
+ $("routine").replaceChildren(...PLANS[style][dia].map(([n,r])=>{const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("b");a.textContent=n;b.textContent=r;li.append(a,b);return li}));
+}
+$("trained").onclick=()=>{
+ if(today!==key(day(0)))build();
+ const c=$("h1");c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}));
+ $("trainMsg").textContent="¡Bien hecho! Quedó marcado «Entrené fuerza» en tus hábitos de hoy.";
+};
+train();
+
+const Q=[
+["Sócrates","Una vida sin examen no merece ser vivida.","Platón, Apología"],
+["Epicteto","Algunas cosas dependen de nosotros y otras no.","Enquiridión"],
+["Epicteto","No nos perturban las cosas, sino las opiniones que tenemos sobre ellas.","Enquiridión"],
+["Marco Aurelio","Deja de discutir cómo debe ser una buena persona. Sé una.","Meditaciones"],
+["Marco Aurelio","Cuando te cueste levantarte, recuerda que despiertas para hacer tu tarea como ser humano.","Meditaciones"],
+["Séneca","No es que tengamos poco tiempo, es que perdemos mucho.","Sobre la brevedad de la vida"],
+["Séneca","Todo lo demás es ajeno; solo el tiempo es nuestro.","Cartas a Lucilio"],
+["Aristóteles","Nos hacemos justos practicando la justicia y valientes practicando la valentía.","Ética a Nicómaco"],
+["Platón","El comienzo es la parte más importante de toda obra.","La república"],
+["Epicuro","Nunca es demasiado pronto ni demasiado tarde para cuidar la salud del alma.","Carta a Meneceo"],
+["Confucio","Equivocarse y no corregirlo: ese es el verdadero error.","Analectas"],
+["Lao Tsé","Un viaje de mil leguas comienza con un paso.","Tao Te Ching"],
+["Lao Tsé","Quien vence a otros es fuerte; quien se vence a sí mismo es poderoso.","Tao Te Ching"],
+["Buda","La mayor victoria es vencerse a uno mismo.","Dhammapada"],
+["Descartes","Pienso, luego existo.","Discurso del método"],
+["Pascal","Muchas desdichas vienen de no saber quedarse tranquilo en una habitación.","Pensamientos"],
+["Spinoza","Todo lo excelente es tan difícil como raro.","Ética"],
+["Kant","Ten el valor de usar tu propio entendimiento.","¿Qué es la Ilustración?"],
+["Nietzsche","Quien tiene un porqué para vivir puede soportar casi cualquier cómo.","El ocaso de los ídolos"]];
+$("who").replaceChildren(...["Todos",...new Set(Q.map(q=>q[0]))].map(n=>new Option(n,n)));
+let pos=Math.floor(Date.now()/864e5);
+function quote(){
+ const w=$("who").value,l=Q.filter(q=>w==="Todos"||q[0]===w),q=l[pos%l.length];
+ $("quote").textContent="«"+q[1]+"»";$("author").textContent=q[0]+", "+q[2];
+ $("next").hidden=l.length<2;
+}
+$("who").onchange=quote;$("next").onclick=()=>{pos++;quote()};
+quote();
+
+const TABS=["Hoy","Entreno","Fe","Sabiduría","Música","Más"];
+const parts=[...document.querySelectorAll("main > section:not([data-tab])")];
+[0,0,1,2,3,4,0].forEach((t,i)=>parts[i].dataset.tab=t);
+document.querySelector("main > header").dataset.tab=0;
+document.querySelector("main > p").dataset.tab=0;
+function tab(n){
+ document.querySelectorAll("[data-tab]").forEach(e=>e.hidden=+e.dataset.tab!==n);
+ [...$("nav").children].forEach((b,i)=>i===n?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+ scrollTo(0,0);
+}
+$("nav").replaceChildren(...TABS.map((t,i)=>el(t,()=>tab(i))));
+tab(0);
+
+const THEMES={"Automático":null,
+"Claro":["#eef1ec","#ffffff","#17231d","#5a6a61","#d3dbd4"],
+"Oscuro":["#101713","#19231d","#e8efe9","#98aa9f","#2b3a31"],
+"Azul noche":["#0d1526","#172238","#e8edf8","#9aa8c4","#2b3a59"],
+"Rosa":["#fbedf1","#ffffff","#35171f","#7d5862","#eccdd6"],
+"Arena":["#f1e9da","#fffaf0","#2c2418","#6d604b","#dccfb6"]};
+const VARS=["--bg","--card","--fg","--mute","--line"],LKEY="racha-firme-look";
+let look={theme:"Automático",color:"",photo:""};
+try{Object.assign(look,JSON.parse(localStorage.getItem(LKEY)))}catch(e){}
+function paintLook(){
+ const root=document.documentElement,st=root.style,t=THEMES[look.theme];
+ VARS.forEach((v,i)=>t?st.setProperty(v,t[i]):st.removeProperty(v));
+ st.colorScheme=t?(["Oscuro","Azul noche"].includes(look.theme)?"dark":"light"):"";
+ if(look.color){
+  const n=parseInt(look.color.slice(1),16),light=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>150;
+  st.setProperty("--accent",look.color);st.setProperty("--on",light?"#000":"#fff");
+  $("color").value=look.color;
+ }else{st.removeProperty("--accent");st.removeProperty("--on");$("color").value="#1f7a4d"}
+ st.setProperty("--photo",look.photo?`url(${look.photo})`:"none");
+ document.body.classList.toggle("photo",!!look.photo);$("noPhoto").hidden=!look.photo;
+ $("themes").replaceChildren(...Object.keys(THEMES).map(n=>{const b=el(n,()=>setLook({theme:n}));b.setAttribute("aria-pressed",n===look.theme);return b}));
+}
+function setLook(change){
+ Object.assign(look,change);paintLook();$("lookMsg").textContent="";
+ try{localStorage.setItem(LKEY,JSON.stringify(look))}catch(e){$("lookMsg").textContent="No se pudo guardar. El cambio dura hasta que cierres la app."}
+}
+$("color").oninput=e=>setLook({color:e.target.value});
+$("noPhoto").onclick=()=>setLook({photo:""});
+$("reset").onclick=()=>setLook({theme:"Automático",color:"",photo:""});
+$("photo").onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const img=new Image(),src=URL.createObjectURL(f);
+ img.onload=()=>{const k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(src);setLook({photo:c.toDataURL("image/jpeg",.75)})};
+ img.onerror=()=>{URL.revokeObjectURL(src);$("lookMsg").textContent="No se pudo abrir esa imagen. Prueba con una foto JPG o PNG."};
+ img.src=src;e.target.value="";
+};
+paintLook();
+</script>
+<script>
+const row=(text,label,fn)=>{const d=document.createElement("div"),s=document.createElement("span");d.className="entry";s.textContent=text;d.append(s);if(fn)d.append(el("Quitar",fn,label));return d};
+const clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function countdown(out,done){
+ let id;
+ return {start(sec){clearInterval(id);const fin=Date.now()+sec*1000;const step=()=>{const s=Math.max(0,Math.round((fin-Date.now())/1000));out.textContent=clock(s);if(!s){clearInterval(id);done()}};id=setInterval(step,500);step()},stop(){clearInterval(id)}};
+}
+
+// metas personales
+function paintGoals(){
+ $("goalList").replaceChildren(...goals.map(g=>row(g.name,"Quitar meta "+g.name,()=>{goals=goals.filter(x=>x!==g);write("racha-firme-metas",goals);paintGoals();build()})));
+}
+$("goalForm").onsubmit=e=>{e.preventDefault();const name=$("goalName").value.trim();if(!name)return;goals.push({id:Date.now(),name});write("racha-firme-metas",goals);$("goalName").value="";paintGoals();build()};
+
+// descanso y enfoque
+const rest=countdown($("rest"),()=>{$("rest").textContent="¡Ya!";navigator.vibrate&&navigator.vibrate(300)});
+document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>rest.start(+b.dataset.rest));
+const focusT=countdown($("focus"),()=>{$("focusMsg").textContent="¡Bloque terminado! Toma 5 minutos de descanso.";player.pause()});
+document.querySelectorAll("[data-focus]").forEach(b=>b.onclick=()=>{
+ focusT.start(b.dataset.focus*60);$("focusMsg").textContent="Enfocado. Una sola tarea.";
+ const s=songs.find(x=>x.mood==="Disciplina");if(s){mood="Disciplina";play(s)}
+});
+$("focusStop").onclick=()=>{focusT.stop();$("focus").textContent="25:00";$("focusMsg").textContent="Enfoque detenido.";player.pause()};
+
+// progreso
+let log=read("racha-firme-log",[]);
+const same=(a,b)=>a.name.toLowerCase()===b.name.toLowerCase();
+function paintLog(){
+ $("logList").replaceChildren(...log.slice(0,20).map((x,i)=>{
+  const old=log.slice(i+1).find(y=>same(x,y));
+  let diff="";
+  if(old){const k=x.kg-old.kg,r=x.reps-old.reps;diff=k?` (${k>0?"+":""}${k} kg)`:r?` (${r>0?"+":""}${r} rep.)`:" (igual)"}
+  return row(`${x.date}: ${x.name}, ${x.kg?x.kg+" kg × ":""}${x.reps} rep.${diff}`,"Quitar registro",()=>{log.splice(i,1);write("racha-firme-log",log);paintLog()});
+ }));
+ if(!log.length)$("logList").textContent="Anota tu primer ejercicio para ver tu avance.";
+}
+$("logForm").onsubmit=e=>{e.preventDefault();const name=$("exName").value.trim();if(!name)return;
+ log.unshift({date:day(0).toLocaleDateString("es",{day:"numeric",month:"short"}),name,kg:+$("exKg").value||0,reps:+$("exReps").value});write("racha-firme-log",log);$("exReps").value="";paintLog()};
+
+// diario de ánimo
+const FEEL={"Con ganas":["Motivación","Aprovecha el impulso: haz primero lo más difícil."],"Disperso":["Disciplina","Elige una sola tarea y usa el modo enfoque."],"Feliz":["Buen rato","Disfrútalo y compartelo con alguien."],"Estresado":["Calma","Respira lento durante un minuto y luego sal a caminar."],"Triste":["Calma","Habla con alguien de confianza. Si dura varios días, busca apoyo profesional; si piensas en hacerte daño, llama ya a emergencias."]};
+let diary=read("racha-firme-animo",{});
+function paintFeel(){
+ const cur=diary[key(day(0))];
+ $("feel").replaceChildren(...Object.keys(FEEL).map(n=>{const b=el(n,()=>{diary[key(day(0))]={feel:n,note:$("diary").value,date:day(0).toLocaleDateString("es",{day:"numeric",month:"short"}),t:Date.now()};write("racha-firme-animo",diary);paintFeel()});b.setAttribute("aria-pressed",!!cur&&cur.feel===n);return b}));
+ $("advice").hidden=!cur||!FEEL[cur.feel];
+ if(cur&&FEEL[cur.feel]){$("tip").textContent=FEEL[cur.feel][1];$("diary").value=cur.note}
+ $("history").replaceChildren(...Object.values(diary).sort((a,b)=>b.t-a.t).slice(0,7).map(x=>row(x.date+": "+x.feel+(x.note?". "+x.note:""))));
+}
+$("diary").oninput=()=>{const c=diary[key(day(0))];if(c){c.note=$("diary").value;write("racha-firme-animo",diary)}};
+$("goMusic").onclick=()=>{mood=FEEL[diary[key(day(0))].feel][0];music();tab(4)};
+
+// logros
+function paintMedals(){
+ const a=active(),days=Object.keys(data).filter(k=>data[k].filter(i=>a.includes(i)).length>=4).map(k=>{const [y,m,d]=k.split("-");return Date.UTC(y,m-1,d)/864e5}).sort((x,y)=>x-y);
+ let best=read("racha-firme-best",0),run=0;
+ days.forEach((d,i)=>{run=i&&d-days[i-1]===1?run+1:1;best=Math.max(best,run)});
+ write("racha-firme-best",best);
+ $("medals").replaceChildren(...[[1,"Primer paso"],[7,"Una semana firme"],[30,"Un mes de disciplina"],[100,"Cien días"]].map(([n,t])=>row((best>=n?"🏅 ":"🔒 ")+t+": "+(best>=n?"conseguido":best+" de "+n+" días"))));
+}
+$("nav").addEventListener("click",()=>{paintMedals();paintFeel()});
+
+// respaldo
+const KEYS=["","-fe","-gym","-look","-metas","-log","-animo","-best"].map(s=>"racha-firme"+s);
+$("copy").onclick=()=>{
+ const out={};KEYS.forEach(k=>{const v=read(k,null);if(v!==null)out[k]=v});
+ if(out["racha-firme-look"])out["racha-firme-look"].photo="";
+ const box=$("backup");box.value=JSON.stringify(out);
+ const manual=()=>{box.select();$("backupMsg").textContent="Selecciona el texto y cópialo."};
+ navigator.clipboard?navigator.clipboard.writeText(box.value).then(()=>$("backupMsg").textContent="Código copiado.",manual):manual();
+};
+$("restore").onclick=()=>{
+ try{
+  const inp=JSON.parse($("backup").value),found=KEYS.filter(k=>k in inp);
+  const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+  if(!found.length||!obj(inp["racha-firme"]||{})||!Object.values(inp["racha-firme"]||{}).every(Array.isArray))throw 0;
+  if(!["racha-firme-metas","racha-firme-log"].every(k=>!(k in inp)||Array.isArray(inp[k])&&inp[k].every(x=>obj(x)&&typeof x.name==="string")))throw 0;
+  if(inp["racha-firme-look"])inp["racha-firme-look"].photo="";
+  found.forEach(k=>localStorage.setItem(k,JSON.stringify(inp[k])));
+  location.reload();
+ }catch(e){$("backupMsg").textContent="No se pudo restaurar. Pega el código completo, tal como lo copiaste."}
+};
+paintGoals();paintLog();paintFeel();paintMedals();
+</script>
